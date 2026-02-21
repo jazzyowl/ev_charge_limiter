@@ -1,0 +1,27 @@
+{
+    "tuya": {
+        "device_id": "eb431deeb88418d9f9hx2y",
+        "local_key": "+rAOIm#^Q;V[>#zr",
+        "ip_address": "192.168.1.83",
+        "version": 3.4
+    },
+    "ev": {
+        "battery_capacity_kwh": 40,
+        "charging_efficiency": 0.87,
+        "target_soc_pct": 80
+    },
+    "polling": {
+        "interval_seconds": 30,
+        "idle_threshold_watts": 100,
+        "idle_count_before_stop": 20
+    },
+    "pushover": {
+        "api_token": "a8zy9dm969ppia9eab6q6ij4hjkz41",
+        "user_key": "uhg3knv3rq4p53mwiqz2wxcryyaam3"
+    },
+    "server": {
+        "host": "0.0.0.0",
+        "port": 5050,
+        "tailscale_hostname": "t-mba.tail999fc.ts.net"
+    }
+}
