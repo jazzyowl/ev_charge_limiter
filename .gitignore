@@ -1,0 +1,14 @@
+test-tlb
+.planning/
+
+# EV Charge Limiter — credentials and generated files
+ev_charge_limiter/config.json
+ev_charge_limiter/tinytuya.json
+ev_charge_limiter/devices.json
+ev_charge_limiter/snapshot.json
+ev_charge_limiter/tuya-raw.json
+ev_charge_limiter/*.crt
+ev_charge_limiter/*.key
+ev_charge_limiter/venv/
+ev_charge_limiter/__pycache__/
+ev_charge_limiter/.DS_Store

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EV Charge Limiter — Presentation</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/night.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/atom-one-dark.min.css">
+<style>
+  :root { --accent:#2ecc71; --accent2:#3498db; --warn:#e67e22; }
+  .reveal { font-family:-apple-system,'Segoe UI',sans-serif; }
+  .reveal h1,.reveal h2,.reveal h3 { text-transform:none; letter-spacing:-0.5px; }
+  .reveal h2 { color:var(--accent); font-size:1.3em; }
+  .reveal h3 { color:var(--accent2); font-size:1em; }
+
+  /* Title */
+  .title-slide h1 { font-size:1.6em; color:#fff; margin-bottom:0.2em; }
+  .title-slide .subtitle { color:#aaa; font-size:0.8em; margin-top:0; }
+  .title-slide .tag { display:inline-block; background:var(--accent); color:#000; padding:4px 14px; border-radius:20px; font-size:0.5em; font-weight:700; margin:4px; }
+
+  /* Layout */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:30px; align-items:start; }
+  .three-col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; }
+  .card { background:rgba(255,255,255,.06); border-radius:12px; padding:18px 20px; text-align:left; }
+  .card h4 { color:var(--accent); margin:0 0 8px; font-size:.75em; text-transform:uppercase; letter-spacing:1px; }
+  .card p,.card li { font-size:.6em; color:#ccc; margin:4px 0; }
+  .card ul { padding-left:16px; margin:0; }
+  .big-num { font-size:2em; font-weight:700; color:var(--accent); }
+  .label { font-size:.5em; color:#888; display:block; }
+  .highlight-box { background:rgba(46,204,113,.12); border-left:4px solid var(--accent); border-radius:6px; padding:12px 16px; margin:10px 0; font-size:.62em; color:#ddd; text-align:left; }
+  .warn-box { background:rgba(230,126,34,.12); border-left:4px solid var(--warn); border-radius:6px; padding:12px 16px; margin:10px 0; font-size:.62em; color:#ddd; text-align:left; }
+  .reveal pre { width:100%; box-shadow:none; margin:10px 0; }
+  .reveal pre code { border-radius:8px; font-size:.72em; line-height:1.5; padding:16px !important; }
+  .reveal code.inline { background:rgba(255,255,255,.12); padding:2px 7px; border-radius:4px; font-size:.9em; }
+  .flow { display:flex; align-items:center; justify-content:center; gap:0; flex-wrap:wrap; }
+  .flow-step { background:rgba(52,152,219,.2); border:1px solid var(--accent2); border-radius:10px; padding:10px 14px; font-size:.5em; text-align:center; min-width:100px; color:#eee; }
+  .flow-arrow { color:var(--accent); font-size:1.2em; padding:0 6px; }
+  .dps-table { width:100%; border-collapse:collapse; font-size:.58em; margin-top:10px; }
+  .dps-table th { background:rgba(46,204,113,.2); color:var(--accent); padding:8px 12px; text-align:left; }
+  .dps-table td { padding:7px 12px; border-bottom:1px solid rgba(255,255,255,.07); color:#ccc; }
+  .dps-table .key-used { color:var(--accent); font-weight:700; }
+  .terminal { background:#0d1117; border-radius:10px; padding:16px; font-family:'SF Mono','Fira Code',monospace; font-size:.52em; text-align:left; line-height:1.7; color:#ccc; border:1px solid rgba(255,255,255,.1); }
+  .terminal .g { color:var(--accent); } .terminal .b { color:var(--accent2); } .terminal .y { color:#f1c40f; } .terminal .dim { color:#555; }
+  .badge { display:inline-block; padding:3px 12px; border-radius:20px; font-size:.5em; font-weight:700; }
+  .badge-green { background:var(--accent); color:#000; } .badge-blue { background:var(--accent2); color:#fff; } .badge-orange { background:var(--warn); color:#fff; }
+  .reveal .slides section { padding:20px 40px; }
+  .footnote { font-size:.4em; color:#555; margin-top:20px; }
+  .phone { width:160px; margin:0 auto; background:#111; border-radius:24px; border:2px solid #333; overflow:hidden; padding:12px 10px; }
+  .phone-screen { background:#1a1a2e; border-radius:14px; padding:10px; }
+  .phone-screen .ph { font-size:.38em; color:#eee; text-align:left; line-height:1.8; }
+  .phone-screen .ph .g { color:var(--accent); }
+  .phone-screen .ph .label-s { color:#888; font-size:.85em; }
+
+  /* ─── Chat Replay ─── */
+  .chat-slide { padding:0 !important; height:100vh; display:flex; flex-direction:column; }
+  .chat-win { display:flex; flex-direction:column; width:100%; height:100%; background:#0d1117; font-family:'SF Mono','Fira Code','Courier New',monospace; }
+  .chat-topbar { display:flex; align-items:center; justify-content:space-between; background:#161b22; border-bottom:1px solid #30363d; padding:8px 20px; flex-shrink:0; }
+  .chat-topbar .title { font-size:.7em; color:#8b949e; }
+  .chat-topbar .title span { color:#2ecc71; font-weight:700; }
+  .chat-topbar .counter { font-size:.6em; color:#484f58; background:#21262d; padding:3px 10px; border-radius:10px; }
+  .chat-msgs { flex:1; overflow-y:auto; padding:16px 20px; scroll-behavior:smooth; }
+  .chat-msgs::-webkit-scrollbar { width:4px; }
+  .chat-msgs::-webkit-scrollbar-track { background:#0d1117; }
+  .chat-msgs::-webkit-scrollbar-thumb { background:#30363d; border-radius:2px; }
+
+  .msg { margin-bottom:18px; animation:msgIn .2s ease; }
+  @keyframes msgIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+  /* User message */
+  .msg-user .label-u { font-size:.58em; color:#484f58; margin-bottom:4px; }
+  .msg-user .label-u span { color:#f0883e; font-weight:700; }
+  .msg-user .bubble { background:#1c2128; border:1px solid #f0883e44; border-radius:0 10px 10px 10px; padding:10px 14px; display:inline-block; max-width:85%; }
+  .msg-user .bubble .txt { font-size:.62em; color:#e6edf3; line-height:1.6; white-space:pre-wrap; }
+  .cursor { display:inline-block; width:8px; height:1em; background:#f0883e; margin-left:2px; animation:blink .7s steps(1) infinite; vertical-align:text-bottom; }
+  @keyframes blink { 0%,50% { opacity:1; } 51%,100% { opacity:0; } }
+
+  /* Claude message */
+  .msg-claude .label-c { font-size:.58em; color:#484f58; margin-bottom:4px; }
+  .msg-claude .label-c span { color:#2ecc71; font-weight:700; }
+  .msg-claude .bubble { background:#161b22; border:1px solid #2ecc7133; border-radius:0 10px 10px 10px; padding:12px 16px; max-width:92%; }
+  .msg-claude .bubble p { font-size:.58em; color:#c9d1d9; line-height:1.7; margin:4px 0; }
+  .msg-claude .bubble h3 { font-size:.65em; color:#2ecc71; margin:10px 0 4px; text-transform:none; letter-spacing:0; }
+  .msg-claude .bubble h4 { font-size:.6em; color:#58a6ff; margin:8px 0 3px; text-transform:none; letter-spacing:0; }
+  .msg-claude .bubble ul,.msg-claude .bubble ol { padding-left:18px; margin:4px 0; }
+  .msg-claude .bubble li { font-size:.58em; color:#c9d1d9; line-height:1.6; margin:2px 0; }
+  .msg-claude .bubble code { background:#21262d; color:#f0883e; padding:1px 5px; border-radius:3px; font-size:.9em; font-family:inherit; }
+  .msg-claude .bubble pre { background:#21262d; border-radius:6px; padding:10px 12px; margin:6px 0; overflow-x:auto; }
+  .msg-claude .bubble pre code { background:none; color:#e6edf3; font-size:.85em; padding:0; display:block; line-height:1.6; }
+  .msg-claude .bubble .hbox { background:rgba(46,204,113,.08); border-left:3px solid #2ecc71; border-radius:0 5px 5px 0; padding:6px 10px; margin:6px 0; }
+  .msg-claude .bubble .wbox { background:rgba(240,136,62,.08); border-left:3px solid #f0883e; border-radius:0 5px 5px 0; padding:6px 10px; margin:6px 0; }
+  .msg-claude .bubble .hbox p,.msg-claude .bubble .wbox p { font-size:.57em !important; }
+  .msg-claude .bubble table { border-collapse:collapse; font-size:.56em; margin:6px 0; width:100%; }
+  .msg-claude .bubble table th { background:rgba(46,204,113,.15); color:#2ecc71; padding:5px 10px; text-align:left; }
+  .msg-claude .bubble table td { padding:4px 10px; border-bottom:1px solid #21262d; color:#8b949e; }
+  .msg-claude .bubble table td:first-child { color:#f0883e; font-weight:700; }
+  .msg-claude .bubble .file-badge { display:inline-block; background:#21262d; border:1px solid #30363d; color:#58a6ff; font-size:.55em; padding:2px 8px; border-radius:4px; margin:2px 3px; }
+
+  /* Bottom bar */
+  .chat-btmbar { background:#161b22; border-top:1px solid #30363d; padding:10px 20px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+  .chat-btmbar .hint { font-size:.5em; color:#484f58; }
+  .btn-next { background:var(--accent); color:#000; border:none; border-radius:6px; padding:7px 20px; font-size:.6em; font-weight:700; cursor:pointer; font-family:inherit; transition:opacity .2s; }
+  .btn-next:hover { opacity:.85; }
+  .btn-next:disabled { background:#2d333b; color:#484f58; cursor:default; }
+  .btn-reset { background:transparent; color:#484f58; border:1px solid #30363d; border-radius:6px; padding:7px 14px; font-size:.55em; cursor:pointer; font-family:inherit; margin-right:8px; }
+  .btn-reset:hover { border-color:#8b949e; color:#8b949e; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ══ TITLE ══ -->
+<section class="title-slide">
+  <h1>EV Charge Limiter</h1>
+  <p class="subtitle">Automating 80% charge cutoff via Smart Life / Tuya<br>using Python, local network control, and push notifications</p>
+  <br>
+  <span class="tag">Python</span><span class="tag">Tuya IoT</span><span class="tag">Flask</span><span class="tag">Pushover</span><span class="tag">tinytuya</span>
+  <br><br>
+  <p style="font-size:.45em;color:#555">Use ← → to navigate slides &nbsp;·&nbsp; Slide 2 replays the live build session</p>
+</section>
+
+<!-- ══ CHAT REPLAY ══ -->
+<section class="chat-slide" data-background="#0d1117">
+<div class="chat-win">
+  <div class="chat-topbar">
+    <div class="title">⚡ <span>Claude Code</span> — Live Build Session Replay</div>
+    <div class="counter" id="cc-counter">Ready</div>
+  </div>
+  <div class="chat-msgs" id="cc-msgs">
+    <div style="text-align:center;padding:40px 0">
+      <p style="color:#484f58;font-size:.6em;font-family:'SF Mono',monospace">Click <strong style="color:#2ecc71">▶ Start Replay</strong> to watch the session that built this app</p>
+      <p style="color:#2d333b;font-size:.5em;font-family:'SF Mono',monospace;margin-top:8px">9 exchanges · real prompts · real responses</p>
+    </div>
+  </div>
+  <div class="chat-btmbar">
+    <div class="hint" id="cc-hint">← → arrow keys navigate slides</div>
+    <div>
+      <button class="btn-reset" id="cc-reset" onclick="chatReset()" style="display:none">↺ Reset</button>
+      <button class="btn-next" id="cc-btn" onclick="chatAdvance()">▶ Start Replay</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══ PROBLEM ══ -->
+<section>
+  <h2>The Problem</h2>
+  <div class="two-col">
+    <div>
+      <div class="card"><h4>EV Battery</h4><ul><li>40 kWh battery</li><li>No built-in charge limit feature</li><li>Best practice: charge to <strong>80%</strong> to extend battery longevity</li></ul></div>
+      <div class="card" style="margin-top:14px"><h4>Charger</h4><ul><li>Level 2 home charger (~5.6 kW)</li><li>Connected to Smart Life app (Tuya ecosystem)</li><li>Reports: 233V · 24A · 5.641 kW in real time</li><li>No native SOC limit or schedule</li></ul></div>
+    </div>
+    <div>
+      <div class="warn-box"><strong>Goal:</strong> When the car is plugged in, automatically track energy delivered and stop charging when the battery reaches 80% state of charge (SOC).</div>
+      <div class="highlight-box" style="margin-top:14px"><strong>Key insight:</strong> The charger reports real-time power draw in watts. Integrating power over time gives energy (kWh), which maps directly to battery SOC change.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SOLUTION OVERVIEW ══ -->
+<section>
+  <h2>Solution Overview</h2>
+  <div class="flow" style="margin:20px 0 10px">
+    <div class="flow-step">Car plugs in<br><span style="color:#888">charger activates</span></div><div class="flow-arrow">→</div>
+    <div class="flow-step">Push notification<br><span style="color:#888">Pushover alert</span></div><div class="flow-arrow">→</div>
+    <div class="flow-step">Enter SOC<br><span style="color:#888">web UI on phone</span></div><div class="flow-arrow">→</div>
+    <div class="flow-step">Monitor energy<br><span style="color:#888">poll every 30s</span></div><div class="flow-arrow">→</div>
+    <div class="flow-step" style="border-color:var(--accent)">Stop at 80%<br><span style="color:#888">charger OFF</span></div>
+  </div>
+  <div class="three-col" style="margin-top:20px">
+    <div class="card"><h4>Layer 1 · Cloud</h4><p>Tuya IoT Platform — free tier to obtain Device ID + Local Key</p></div>
+    <div class="card"><h4>Layer 2 · Python</h4><p>Local network via tinytuya. No cloud dependency during operation.</p></div>
+    <div class="card"><h4>Layer 3 · Web UI</h4><p>Flask + mobile dashboard + Pushover notifications. Always-on monitoring.</p></div>
+  </div>
+</section>
+
+<!-- ══ DEVICE DISCOVERY ══ -->
+<section>
+  <h2>Device Discovery — Network Scan</h2>
+  <pre><code class="language-bash">python -m tinytuya scan</code></pre>
+  <div class="terminal" style="margin-top:10px">
+    <span class="g">Scanning UDP ports 6666, 6667, 7000 for 18 seconds...</span><br><br>
+    <span class="y">EV charger</span>  Product ID = w7lvyyxyevpwf20e  <span class="g">[Valid Broadcast]</span><br>
+    &nbsp;&nbsp;Address = <span class="b">192.168.1.83</span>  &nbsp;Device ID = eb431deeb88418d9f9hx2y<br>
+    &nbsp;&nbsp;Version = <span class="y">3.4</span>  &nbsp;MAC = 18:de:50:95:76:70<br><br>
+    &nbsp;&nbsp;Status: {<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span class="g">'1'</span>: 862,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="dim">← energy counter (86.2 kWh lifetime)</span><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span class="g">'3'</span>: 'charger_charging',<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span class="g">'4'</span>: 24,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="dim">← current (amps)</span><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span class="g">'9'</span>: 5595,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="dim">← power (watts) ← THIS IS WHAT WE NEED</span><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span class="g">'16'</span>: True&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="dim">← switch (on/off)</span><br>
+    &nbsp;&nbsp;}</div>
+</section>
+
+<!-- ══ DPS TABLE ══ -->
+<section>
+  <h2>DPS Key Mapping</h2>
+  <p style="font-size:.6em;color:#888">Actual values from the live charger during active charging session</p>
+  <table class="dps-table">
+    <thead><tr><th>DPS Key</th><th>Observed Value</th><th>Meaning</th><th>Used</th></tr></thead>
+    <tbody>
+      <tr><td class="key-used">9</td><td>5595</td><td>Real-time power — <strong>5,595 watts</strong></td><td><span class="badge badge-green">Read</span></td></tr>
+      <tr><td>4</td><td>24</td><td>Current — 24 amps</td><td><span class="badge badge-blue">Ref</span></td></tr>
+      <tr><td>3</td><td>charger_charging</td><td>Status string — detects plug-in events</td><td><span class="badge badge-green">Read</span></td></tr>
+      <tr><td class="key-used">16</td><td>true / false</td><td>Main switch — <strong>controls charger on/off</strong></td><td><span class="badge badge-orange">Write</span></td></tr>
+      <tr><td>1</td><td>862</td><td>Lifetime energy counter (86.2 kWh)</td><td>—</td></tr>
+      <tr><td>23</td><td>V1.0.7</td><td>Firmware version</td><td>—</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══ THE MATH ══ -->
+<section>
+  <h2>The Energy Calculation</h2>
+  <div class="two-col">
+    <div>
+      <div class="highlight-box"><strong>Energy needed from wall:</strong><br><br><code style="font-size:1.1em">kWh = (capacity × Δ SOC%) / efficiency</code><br><br>Example — 55% → 80%:<br><code>(40 kWh × 25%) / 0.87 = <strong>11.49 kWh</strong></code></div>
+      <div class="highlight-box" style="margin-top:10px"><strong>Energy integration (per poll):</strong><br><br><code>delivered += (watts / 1000) × (seconds / 3600)</code><br><br>At 5,575W every 30s: <code>+0.0464 kWh per poll</code></div>
+    </div>
+    <div>
+      <div class="card"><h4>Parameters</h4><ul><li>Battery: <strong>40 kWh</strong></li><li>Efficiency: <strong>87%</strong> (Level 2 typical)</li><li>Target SOC: <strong>80%</strong></li><li>Poll interval: <strong>30 seconds</strong></li></ul></div>
+      <div class="card" style="margin-top:14px"><h4>Session estimates</h4><ul><li>20% → 80%: <strong>~27.6 kWh</strong>, ~4.9 hrs</li><li>40% → 80%: <strong>~18.4 kWh</strong>, ~3.3 hrs</li><li>55% → 80%: <strong>~11.5 kWh</strong>, ~2.1 hrs</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CODE ══ -->
+<section>
+  <h2>Core Code</h2>
+  <pre><code class="language-python">device = tinytuya.OutletDevice(
+    dev_id="eb431dee…", address="192.168.1.83",
+    local_key="…", version=3.4)
+
+def get_power_watts(device):
+    return float(device.status()["dps"]["9"])  # DPS 9 = watts
+
+def turn_off_charger(device):
+    device.set_value("16", False)              # DPS 16 = switch
+
+# Energy integration loop
+energy_delivered_kwh = 0.0
+while True:
+    now = time.time()
+    power_w = get_power_watts(device)
+    energy_delivered_kwh += (power_w / 1000.0) * (interval / 3600.0)
+
+    if energy_delivered_kwh >= energy_needed_kwh:
+        turn_off_charger(device)
+        send_pushover("Charging complete at ~80%!")
+        break
+    time.sleep(30)</code></pre>
+</section>
+
+<!-- ══ SERVER ══ -->
+<section>
+  <h2>Always-On Server Architecture</h2>
+  <div class="two-col">
+    <div>
+      <div class="card"><h4>Background Thread</h4><ul><li>Polls DPS 3 every 30s</li><li>Detects <code class="inline">charger_charging</code> transition</li><li>Sends Pushover on plug-in</li><li>Accumulates energy once SOC entered</li><li>Cuts power at target SOC</li></ul></div>
+      <div class="card" style="margin-top:14px"><h4>Flask API</h4><ul><li><code class="inline">GET /</code> — mobile dashboard</li><li><code class="inline">GET /api/state</code> — live JSON</li><li><code class="inline">POST /api/start</code> — begin session</li><li><code class="inline">POST /api/stop</code> — manual stop</li></ul></div>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="ph"><strong>EV Charge Limiter</strong><br>
+            <span style="background:#27ae60;color:#000;padding:1px 8px;border-radius:10px;font-size:.85em">CHARGING</span><br><br>
+            <span class="label-s">Power</span><br><span class="g">5,575 W</span><br><br>
+            <span class="label-s">Energy delivered</span><br>3.421 / 11.49 kWh<br><br>
+            <div style="background:#333;border-radius:6px;height:8px;overflow:hidden"><div style="background:#2ecc71;width:30%;height:100%;border-radius:6px"></div></div><br>
+            <span class="label-s">Estimated SOC</span><br><span class="g">62.5%</span>
+          </div>
+        </div>
+      </div>
+      <div class="highlight-box" style="margin-top:14px;font-size:.52em">http://[mac-ip]:5050 · Add to iPhone home screen</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ LIVE TEST ══ -->
+<section>
+  <h2>Live Test Results — Dry Run at 55% SOC</h2>
+  <div class="terminal">
+    Battery capacity: 40 kWh &nbsp;·&nbsp; Current SOC: <span class="g">55.0%</span> &nbsp;·&nbsp; Target: <span class="g">80%</span><br>
+    Energy to deliver: <span class="y">11.49 kWh</span> &nbsp;·&nbsp; Mode: <span class="b">DRY RUN</span><br><br>
+    <span class="g">Connected.</span> Current power draw: <span class="g">5575 W</span><br><br>
+    &nbsp;&nbsp;[16:49:53] &nbsp;<span class="g">5575 W</span> | Delivered: &nbsp;0.000 / 11.49 kWh (&nbsp;0.0%) | Est SOC: <span class="g">55.0%</span> | Elapsed: 0:00:00<br>
+    &nbsp;&nbsp;[16:50:23] &nbsp;<span class="g">5575 W</span> | Delivered: &nbsp;0.046 / 11.49 kWh (&nbsp;0.4%) | Est SOC: <span class="g">55.1%</span> | Elapsed: 0:00:30<br>
+    &nbsp;&nbsp;[16:50:53] &nbsp;<span class="g">5575 W</span> | Delivered: &nbsp;0.093 / 11.49 kWh (&nbsp;0.8%) | Est SOC: <span class="g">55.2%</span> | Elapsed: 0:01:00<br>
+    &nbsp;&nbsp;[16:51:23] &nbsp;<span class="g">5575 W</span> | Delivered: &nbsp;0.140 / 11.49 kWh (&nbsp;1.2%) | Est SOC: <span class="g">55.3%</span> | Elapsed: 0:01:30<br>
+    &nbsp;&nbsp;<span class="dim">... polling every 30 seconds ...</span>
+  </div>
+  <div class="highlight-box" style="margin-top:12px">At 5,575W it will deliver 11.49 kWh in approximately <strong>2 hours 4 minutes</strong> — then the charger switch is set to OFF automatically.</div>
+</section>
+
+<!-- ══ LIBRARIES ══ -->
+<section>
+  <h2>Libraries &amp; Tools</h2>
+  <div class="three-col">
+    <div class="card"><h4>tinytuya 1.17.4</h4><p>Local network communication with Tuya/Smart Life devices. Speaks the Tuya binary protocol directly on port 6668 — no cloud dependency during operation.</p><br><p><code class="inline">pip install tinytuya</code></p></div>
+    <div class="card"><h4>Flask 3.1.2</h4><p>Lightweight Python web framework. Serves the mobile dashboard and JSON API. Background thread + web server run concurrently via threading.</p><br><p><code class="inline">pip install flask</code></p></div>
+    <div class="card"><h4>Pushover</h4><p>Push notifications for iOS/Android. $5 one-time. REST API called via requests. Alerts on plug-in detection and on charging completion.</p><br><p><code class="inline">pip install requests</code></p></div>
+  </div>
+  <div class="highlight-box" style="margin-top:16px"><strong>3 packages · runs on existing Mac · $0 ongoing cost</strong></div>
+</section>
+
+<!-- ══ SUMMARY ══ -->
+<section>
+  <div class="two-col">
+    <div>
+      <h2>Summary</h2>
+      <div class="card"><h4>What was built</h4><ul><li><code class="inline">charge_limiter.py</code> — CLI session monitor</li><li><code class="inline">server.py</code> — always-on web server</li><li><code class="inline">discover_device.py</code> — DPS key explorer</li><li><code class="inline">config.json</code> — single config file</li></ul></div>
+      <div class="card" style="margin-top:14px"><h4>Run</h4><pre style="margin:6px 0"><code class="language-bash">python server.py
+# visit http://[mac-ip]:5050</code></pre></div>
+    </div>
+    <div style="text-align:center;padding-top:30px">
+      <div class="big-num">40 kWh</div><div class="label">battery protected</div><br>
+      <div class="big-num">30s</div><div class="label">poll interval</div><br>
+      <div class="big-num">3</div><div class="label">Python packages</div><br>
+      <div class="big-num">$0</div><div class="label">ongoing cost</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ END ══ -->
+<section>
+  <h2 style="font-size:1.8em;color:#fff">Questions?</h2><br>
+  <div class="three-col">
+    <div class="card" style="text-align:center"><h4>Source</h4><p>ev_charge_limiter/<br>server.py</p></div>
+    <div class="card" style="text-align:center"><h4>Web UI</h4><p>http://[mac-ip]:5050<br>local network</p></div>
+    <div class="card" style="text-align:center"><h4>Built with</h4><p>Claude Code<br>+ tinytuya + Flask</p></div>
+  </div>
+  <p class="footnote" style="margin-top:30px">← → navigate · F fullscreen · slide 2 = live build session replay</p>
+</section>
+
+</div><!-- /slides -->
+</div><!-- /reveal -->
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script>
+Reveal.initialize({ hash:true, transition:'slide', transitionSpeed:'fast', controls:true, progress:true, center:true, plugins:[RevealHighlight] });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Chat Replay Engine
+// ─────────────────────────────────────────────────────────────────────────────
+
+const EXCHANGES = [
+  {
+    user: `I have a basic level 2 ev charger, networked with the smartlife app. I would like to automate stopping the charge at 80% of the ev capacity. The ev does not have a function to limit the charge. One possibility is checking the ev charge when I leave the car, then an app/script/automation that polls the smartlife app to see when it starts charging, determines how much charge has been added and then stops the charging. how could I do this?`,
+    claude: `<h3>Core Concept</h3>
+<p>Your charger (via Smart Life/Tuya) reports <strong>real-time power draw (watts)</strong>. You can use that to calculate when enough energy has been delivered to reach 80%.</p>
+<div class="hbox"><p><strong>The math:</strong> energy_needed_kwh = battery_capacity × (target% − current%) / 100 / efficiency</p></div>
+<h3>Implementation Options</h3>
+<h4>Option 1 · Tuya Smart Life + Home Assistant</h4>
+<p>Mature Tuya integration, automation engine, runs on a Pi. More infrastructure but very flexible.</p>
+<h4>Option 2 · Standalone Python Script (Recommended)</h4>
+<p>Hit the Tuya local API directly. Self-contained, runs on any always-on machine. No extra infrastructure.</p>
+<h4>Option 3 · Smart Plug + Smart Life Automation</h4>
+<p>Simplest but requires a plug rated for your charger's amperage — won't work for hardwired L2 units.</p>
+<h3>What I'd recommend</h3>
+<p><strong>Option 2</strong> — a Python script running on your Mac or Pi that polls the charger, tracks energy, and kills it at 80%.</p>
+<p>To build it, I need to know: your EV's battery capacity (kWh), and whether your charger reports energy or power in the Smart Life app.</p>`
+  },
+  {
+    user: `EV is 40kwh battery. charger reports 233v, 24.2a, 5.641kw which fluctuates`,
+    claude: `<p>Good — with real-time power reporting you have everything needed. The approach:</p>
+<pre><code>energy_delivered += power_kw × (poll_interval_seconds / 3600)</code></pre>
+<p>At ~5.6 kW, charging 40% (say 20%→80%) = 16 kWh usable, ~18.4 kWh from wall (87% efficiency). That's roughly <strong>3.3 hours</strong> — plenty of time for polling to be accurate.</p>
+<h3>Let me scaffold the script. Created 4 files:</h3>
+<span class="file-badge">📄 requirements.txt</span>
+<span class="file-badge">📄 config.json</span>
+<span class="file-badge">📄 charge_limiter.py</span>
+<span class="file-badge">📄 discover_device.py</span>
+<h4>Setup Steps</h4>
+<ol>
+  <li>Get credentials from <code>iot.tuya.com</code> (Device ID + Local Key)</li>
+  <li>Run <code>python discover_device.py</code> to map DPS keys</li>
+  <li>Run: <code>python charge_limiter.py --current-soc 20</code></li>
+</ol>`
+  },
+  {
+    user: `my add app account options are: tuya app account authorization and configure oauth2.0 authorization`,
+    claude: `<p>Choose <strong>Tuya App Account Authorization</strong> — that's the one that links your existing Smart Life app account directly.</p>
+<h4>It will ask you to:</h4>
+<ol>
+  <li>Select your <strong>region/country</strong> (match what you used when setting up Smart Life)</li>
+  <li>Enter the <strong>email/phone</strong> you registered with in Smart Life</li>
+  <li>Enter a <strong>verification code</strong> sent to that email/phone</li>
+</ol>
+<p>Once linked, your charger should appear under the <strong>Devices</strong> tab where you can grab the Device ID. The Local Key is also shown in the device details.</p>
+<div class="wbox"><p>If the charger doesn't appear after linking, make sure the Cloud Project's <strong>Data Center</strong> matches your Smart Life account's region.</p></div>`
+  },
+  {
+    user: `how to find local key? I see deviceID in the app and tuya.com`,
+    claude: `<p>The Local Key isn't shown in the Smart Life app directly. Two ways to get it:</p>
+<h4>Option 1 · Tuya IoT Platform</h4>
+<p>Go to <strong>Devices → All Devices</strong>, click your charger, look for <strong>Local Key</strong> in the detail panel. You may need to subscribe to the <strong>IoT Core API</strong> in your Cloud Project first.</p>
+<h4>Option 2 · tinytuya wizard (easier)</h4>
+<pre><code>python -m tinytuya wizard</code></pre>
+<p>It asks for your API Key, API Secret, and Device ID, then pulls the Local Key via the Tuya API and saves it to <code>devices.json</code> locally.</p>
+<p><strong>Option 2 is usually the fastest</strong> since you already have the Device ID and API credentials.</p>`
+  },
+  {
+    user: `python -m tinytuya wizard`,
+    claude: `<h4>No Python at /opt/homebrew — finding system Python...</h4>
+<pre><code>$ which python3
+/usr/bin/python3
+
+$ /usr/bin/python3 -m tinytuya wizard
+No module named tinytuya
+
+$ /usr/bin/python3 -m pip install tinytuya
+Collecting tinytuya...
+Successfully installed tinytuya-1.17.4 flask-3.1.2 cryptography-46.0.5</code></pre>
+<p>tinytuya is now installed. The wizard is interactive and will prompt you for credentials, so run it directly in your terminal:</p>
+<pre><code>/usr/bin/python3 -m tinytuya wizard</code></pre>
+<p>It will prompt for: <strong>API Key</strong>, <strong>API Secret</strong>, <strong>Device ID</strong>, and <strong>Region</strong> — all from your Tuya IoT Cloud Project overview page.</p>`
+  },
+  {
+    user: `done`,
+    claude: `<p>Running <code>discover_device.py</code> to map the charger's DPS keys...</p>
+<pre><code>Connecting to device eb431dee… at 192.168.1.83...
+
+{"Error": "Network Error: Unable to Connect", "Err": "901"}</code></pre>
+<div class="wbox"><p>Can't reach the charger at 192.168.1.83. A few things to check:</p></div>
+<ol>
+  <li><strong>Is the IP correct?</strong> Check your router's device list — it may have changed via DHCP</li>
+  <li><strong>Same network?</strong> Mac and charger must be on the same WiFi/LAN (not guest network)</li>
+  <li><strong>Scan to find it:</strong></li>
+</ol>
+<pre><code>/usr/bin/python3 -m tinytuya scan</code></pre>
+<p>This broadcasts on your local network and shows all Tuya devices with their current IPs.</p>`
+  },
+  {
+    user: `/usr/bin/python3 -m tinytuya scan`,
+    claude: `<h3>Found it! EV charger at 192.168.1.83 — actively charging</h3>
+<pre><code>EV charger  Product ID = w7lvyyxyevpwf20e  [Valid Broadcast]
+  Address = 192.168.1.83   Version = 3.4
+  Status: {'1':862, '3':'charger_charging', '4':24,
+           '9':5595, '10':0, '16':True, '23':'V1.0.7'}</code></pre>
+<h4>DPS Key Findings</h4>
+<table>
+  <tr><th>DPS</th><th>Value</th><th>Meaning</th></tr>
+  <tr><td>9</td><td>5595</td><td>Power — 5,595 W ← use this</td></tr>
+  <tr><td>4</td><td>24</td><td>Current — 24A</td></tr>
+  <tr><td>3</td><td>charger_charging</td><td>Status string</td></tr>
+  <tr><td>16</td><td>True</td><td>Switch — set False to stop</td></tr>
+</table>
+<p>Two important findings: <strong>version is 3.4</strong> (not 3.3) and <strong>power is on DPS key 9</strong> (not standard 19). Updated both <code>config.json</code> and <code>charge_limiter.py</code>.</p>`
+  },
+  {
+    user: `it's currently 55%`,
+    claude: `<h4>Running dry run at 55% SOC — charger is actively charging...</h4>
+<pre><code>=======================================================
+  EV Charge Limiter
+=======================================================
+  Battery:  40 kWh  |  Current: 55.0%  |  Target: 80%
+  Energy to deliver: 11.49 kWh (from wall)
+  Mode: DRY RUN (will not turn off charger)
+=======================================================
+
+Connected. Current power draw: 5575 W
+
+  [16:49:53]  5575 W | Delivered:  0.000/11.49 kWh (0.0%) | SOC: 55.0%
+  [16:50:23]  5575 W | Delivered:  0.046/11.49 kWh (0.4%) | SOC: 55.1%
+  [16:50:53]  5575 W | Delivered:  0.093/11.49 kWh (0.8%) | SOC: 55.2%
+  [16:51:23]  5575 W | Delivered:  0.140/11.49 kWh (1.2%) | SOC: 55.3%</code></pre>
+<div class="hbox"><p>Working perfectly — reading 5575W consistently, accumulating energy, estimating SOC. At this rate it needs ~11.49 kWh from the wall (~2 hours to reach 80%).</p></div>
+<p>The core script is verified. Next: the always-on <code>server.py</code> with Pushover notifications and the mobile web UI.</p>`
+  },
+  {
+    user: `I'm seeing this logged message "  [17:27:47] Charger idle. Est SOC: 63.0%"`,
+    claude: `<p>The idle detection is triggering too aggressively. Current settings: <strong>5 readings × 30s = only 2.5 minutes</strong> of low power before declaring idle. Some EVs/chargers briefly pause during charging.</p>
+<h4>Fix: config.json</h4>
+<pre><code>"idle_count_before_stop": 5   →   20</code></pre>
+<p>Now requires <strong>10 minutes of continuous low power</strong> (20 × 30s) before declaring idle.</p>
+<h4>Also added per-reading idle logging to server.py:</h4>
+<pre><code>[17:28:00] Idle reading: 45 W (count 1/20)
+[17:28:30] Idle reading: 38 W (count 2/20)
+[17:29:00]  5560 W | Delivered: 4.21/11.49 kWh ...</code></pre>
+<div class="hbox"><p>This handles brief pauses the EV or charger may take. Restart the server to pick up the changes. What power reading was showing before it went idle? That'll help determine if the threshold also needs adjusting.</p></div>`
+  }
+];
+
+let currentStep = -1;   // -1 = not started
+let phase = 'idle';     // idle | typing | paused | showing
+let typeTimer = null;
+let typeIndex = 0;
+let typeTarget = '';
+let typeBubble = null;
+
+const msgsEl = () => document.getElementById('cc-msgs');
+const btnEl  = () => document.getElementById('cc-btn');
+const hintEl = () => document.getElementById('cc-hint');
+const cntEl  = () => document.getElementById('cc-counter');
+const rstEl  = () => document.getElementById('cc-reset');
+
+function chatReset() {
+  clearTimeout(typeTimer);
+  currentStep = -1; phase = 'idle';
+  msgsEl().innerHTML = '<div style="text-align:center;padding:40px 0"><p style="color:#484f58;font-size:.6em;font-family:\'SF Mono\',monospace">Click <strong style="color:#2ecc71">▶ Start Replay</strong> to watch the session that built this app</p><p style="color:#2d333b;font-size:.5em;font-family:\'SF Mono\',monospace;margin-top:8px">9 exchanges · real prompts · real responses</p></div>';
+  btnEl().textContent = '▶ Start Replay';
+  btnEl().disabled = false;
+  hintEl().textContent = '← → arrow keys navigate slides';
+  cntEl().textContent = 'Ready';
+  rstEl().style.display = 'none';
+}
+
+function chatAdvance() {
+  if (phase === 'typing') {
+    // Skip to end of current typing — land in paused, not showing
+    clearTimeout(typeTimer);
+    typeBubble.querySelector('.txt').textContent = typeTarget;
+    const cur = typeBubble.querySelector('.cursor');
+    if (cur) cur.remove();
+    enterPaused();
+    return;
+  }
+  if (phase === 'paused') {
+    showClaudeResponse(EXCHANGES[currentStep].claude);
+    return;
+  }
+  if (phase === 'showing') return; // wait for it to finish appearing
+  // Start next exchange
+  currentStep++;
+  if (currentStep >= EXCHANGES.length) {
+    btnEl().textContent = '✓ Session Complete';
+    btnEl().disabled = true;
+    hintEl().textContent = 'Use → to continue to the technical slides';
+    return;
+  }
+  rstEl().style.display = 'inline-block';
+  cntEl().textContent = `Exchange ${currentStep + 1} / ${EXCHANGES.length}`;
+  hintEl().textContent = 'Click to skip typing animation';
+  typeUserMessage(EXCHANGES[currentStep].user);
+}
+
+function typeUserMessage(text) {
+  phase = 'typing';
+  typeIndex = 0; typeTarget = text;
+
+  // Create user message element
+  const msg = document.createElement('div');
+  msg.className = 'msg msg-user';
+  msg.innerHTML = `<div class="label-u"><span>You</span></div><div class="bubble"><span class="txt"></span><span class="cursor"></span></div>`;
+  msgsEl().appendChild(msg);
+  typeBubble = msg.querySelector('.bubble');
+  scrollBottom();
+
+  // Typewriter — faster for longer messages
+  const speed = text.length > 200 ? 8 : text.length > 100 ? 14 : 22;
+
+  function tick() {
+    if (typeIndex < text.length) {
+      typeBubble.querySelector('.txt').textContent = text.slice(0, ++typeIndex);
+      scrollBottom();
+      typeTimer = setTimeout(tick, speed);
+    } else {
+      typeBubble.querySelector('.cursor').remove();
+      enterPaused();
+    }
+  }
+  tick();
+}
+
+function enterPaused() {
+  phase = 'paused';
+  btnEl().textContent = '▶ Show Response';
+  btnEl().disabled = false;
+  hintEl().textContent = 'Click to reveal Claude\'s response';
+}
+
+function showClaudeResponse(html) {
+  phase = 'showing';
+  btnEl().textContent = '⏳';
+  btnEl().disabled = true;
+  setTimeout(() => {
+    const msg = document.createElement('div');
+    msg.className = 'msg msg-claude';
+    msg.innerHTML = `<div class="label-c"><span>Claude</span></div><div class="bubble">${html}</div>`;
+    msgsEl().appendChild(msg);
+    scrollBottom();
+    phase = 'idle';
+    if (currentStep < EXCHANGES.length - 1) {
+      btnEl().textContent = '▶ Next';
+      btnEl().disabled = false;
+      hintEl().textContent = `Exchange ${currentStep + 1} of ${EXCHANGES.length} · Click for next`;
+    } else {
+      btnEl().textContent = '✓ Session Complete';
+      btnEl().disabled = true;
+      hintEl().textContent = 'Use → to continue to the technical slides';
+    }
+  }, 200);
+}
+
+function scrollBottom() {
+  const el = msgsEl();
+  el.scrollTop = el.scrollHeight;
+}
+
+// Prevent Reveal keyboard shortcuts from firing when chat slide is active and user is clicking
+document.addEventListener('keydown', (e) => {
+  const chatSlide = document.querySelector('.chat-slide');
+  if (!chatSlide) return;
+  const parentSection = chatSlide.closest('section');
+  if (Reveal.getCurrentSlide() === parentSection) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.stopPropagation();
+      chatAdvance();
+    }
+  }
+}, true);
+</script>
+</body>
+</html>
